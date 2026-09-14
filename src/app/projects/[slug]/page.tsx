@@ -38,6 +38,7 @@ export default async function ProjectDetailPage({
             <span>YEAR</span><strong>{project.year}</strong>
             <span>TYPE</span><strong>{project.category}</strong>
             {project.team && <><span>TEAM</span><strong>{project.team}</strong></>}
+            <span>MY ROLE</span><strong>{project.role}</strong>
           </div>
         </div>
       </section>
@@ -65,7 +66,7 @@ export default async function ProjectDetailPage({
 
       <section className="project-story">
         {hasContent(project.problem) && <StoryBlock number="01" title="PROBLEM" text={project.problem} />}
-        {hasContent(project.solution) && <StoryBlock number="02" title="SOLUTION" text={project.solution} />}
+        {hasContent(project.solution) && <StoryBlock number="02" title="WHAT I BUILT" text={project.solution} />}
         {hasContent(project.role) && <StoryBlock number="03" title="MY ROLE" text={project.role} />}
         {hasContent(project.result) && <StoryBlock number="04" title="RESULT" text={project.result} />}
       </section>

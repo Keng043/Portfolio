@@ -68,8 +68,12 @@ export default function ProjectsPreview() {
           <article className="project-preview-panel" aria-live="polite">
             <span className="project-preview-kicker">{selected.index} / {selected.id.toUpperCase()}</span>
             <h3>{selected.title}</h3>
-            <div className="project-preview-tags">{selected.tags ?? "SYSTEM / DEVELOPMENT"}</div>
+            <div className="project-preview-tags">{selected.tags}</div>
             <p>{selected.description}</p>
+            <div className="project-preview-role">
+              <span>MY ROLE</span>
+              <strong>{selected.role}</strong>
+            </div>
             <div className="project-preview-footer">
               <span>CASE STUDY / READY</span>
               <Link className="view-link" href={`/projects/${selected.id}`}>

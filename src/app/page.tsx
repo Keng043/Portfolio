@@ -1,29 +1,46 @@
 import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
 import ProjectsPreview from "@/components/ProjectsPreview";
+import RecognitionCarousel from "@/components/RecognitionCarousel";
 function About() {
   return (
     <section id="about" className="about-section">
       <div className="section-kicker">CH.01 — ABOUT / SYSTEM PROFILE</div>
       <div className="about-grid">
         <div>
-          <h2>Curious about how software can understand the world.</h2>
+          <h2>I build practical systems across vision, software, and security.</h2>
           <p className="about-copy">
-            I&apos;m a Computer Science student focused on Computer Vision and
-            OpenCV. I enjoy turning ideas into practical systems — from
-            real-time vision pipelines to full-stack applications and tools
-            that solve concrete problems.
+            I&apos;m a Computer Science student at Maejo University interested in
+            Computer Vision, OpenCV, Cybersecurity, and IoT. I like taking an
+            idea from a real problem to a working system — then testing what
+            actually works and improving it from there.
           </p>
         </div>
         <div className="profile-panel">
           <div className="panel-top"><span>SYSTEM PROFILE</span><span>01 / 04</span></div>
-          <div className="profile-row"><span>PRIMARY FOCUS</span><strong>COMPUTER VISION</strong></div>
+          <div className="profile-row"><span>FOCUS</span><strong>VISION · SECURITY</strong></div>
           <div className="profile-row"><span>CORE TOOL</span><strong>OPENCV</strong></div>
-          <div className="profile-row"><span>LANGUAGE</span><strong>PYTHON</strong></div>
+          <div className="profile-row"><span>BUILD WITH</span><strong>PYTHON · WEB · IOT</strong></div>
           <div className="profile-row"><span>APPROACH</span><strong>BUILD · TEST · ITERATE</strong></div>
           <div className="profile-status"><i /> CURRENTLY LEARNING &amp; BUILDING</div>
         </div>
       </div>
+    </section>
+  );
+}
+
+function Achievements() {
+  return (
+    <section id="achievements" className="achievements-section">
+      <div className="section-kicker">NATIONAL RECOGNITION</div>
+      <div className="achievements-head">
+        <div>
+          <h2>RECOGNITION<br />BEYOND THE PROJECTS.</h2>
+          <p>นอกจากโปรเจกต์ซอฟต์แวร์ ผมเคยพัฒนานวัตกรรม IoT และได้รับรางวัลจากเวทีระดับประเทศ</p>
+        </div>
+        <span className="achievements-readout">2 AWARDS / 2022–2023</span>
+      </div>
+      <RecognitionCarousel />
     </section>
   );
 }
@@ -54,7 +71,7 @@ function Footer() {
 }
 
 export default function Home() {
-  return <><Nav /><main><Hero /><About /><ProjectsPreview /><section id="timeline" className="focus-section">
+  return <><Nav /><main><Hero /><About /><ProjectsPreview /><Achievements /><section id="timeline" className="focus-section">
         <div className="section-kicker">CH.03 — CURRENT DIRECTION</div>
         <div className="focus-head">
           <div>

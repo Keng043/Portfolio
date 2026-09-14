@@ -73,7 +73,8 @@ export interface Project {
   title: string;
   description: string;
   href: string;
-  tags?: string;
+  tags: string;
+  role: string;
 }
 
 export const PROJECTS: Project[] = [
@@ -84,6 +85,8 @@ export const PROJECTS: Project[] = [
     description:
       "เว็บแอปพลิเคชันสำหรับบริหารจัดการทรัพยากรบุคคลภายในองค์กร โดยผมรับผิดชอบการพัฒนา Frontend และหน้าบ้านให้ผู้ใช้งานเข้าถึงข้อมูลและฟังก์ชันต่าง ๆ ได้อย่างเป็นระบบ",
     href: "https://github.com/Keng043/orgspace-frontend",
+    tags: "Frontend · Web App",
+    role: "Frontend Developer",
   },
   {
     id: "sos",
@@ -92,6 +95,8 @@ export const PROJECTS: Project[] = [
     description:
       "เว็บแอปพลิเคชันช่วยเหลือฉุกเฉินสำหรับเชียงใหม่ รวมเบอร์ฉุกเฉิน บันทึกข้อมูลสุขภาพ และ AI Chatbot สำหรับให้ข้อมูลเบื้องต้นแก่ผู้ใช้งาน",
     href: "https://github.com/Keng043/smart-sos-hub",
+    tags: "Emergency · AI · Web App",
+    role: "Full-stack Developer",
   },
   {
     id: "attendance",
@@ -100,6 +105,8 @@ export const PROJECTS: Project[] = [
     description:
       "ระบบเช็กชื่อและติดตามการเข้าเรียนด้วย Face Recognition และ OpenCV พร้อม State Machine สำหรับติดตามสถานะการเข้าเรียนของนักศึกษา",
     href: "https://github.com/Keng043/smart_attendance",
+    tags: "OpenCV · Face Recognition",
+    role: "Developer",
   },
   {
     id: "docker-dashboard",
@@ -108,6 +115,8 @@ export const PROJECTS: Project[] = [
     description:
       "Dashboard สำหรับควบคุมและติดตาม Docker Container ด้วย Computer Vision และ Hand Gesture โดยใช้การเคลื่อนไหวของมือเป็นคำสั่งในการจัดการ Container",
     href: "https://github.com/Keng043/touchless-docker-dashboard",
+    tags: "Computer Vision · Docker",
+    role: "Developer",
   },
   {
     id: "security-command-center",
@@ -116,5 +125,7 @@ export const PROJECTS: Project[] = [
     description:
       "ระบบจดจำใบหน้าและบันทึกการเข้า–ออกห้องของนักศึกษา เพื่อช่วยติดตามการใช้งานห้องและจัดเก็บข้อมูลการเข้าออกอย่างเป็นระบบ",
     href: "https://github.com/Keng043/smart_security_command_center",
+    tags: "Face Recognition · Security",
+    role: "Developer",
   },
- ];
+];

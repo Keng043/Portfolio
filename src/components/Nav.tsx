@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 const VISITOR_SESSION_KEY = "portfolio_visitor_session";
 
-const CHANNELS = ["about", "projects", "timeline", "contact"] as const;
+const CHANNELS = ["about", "projects", "achievements", "timeline", "contact"] as const;
 
 export default function Nav() {
   const [active, setActive] = useState<(typeof CHANNELS)[number]>("about");
@@ -74,6 +74,7 @@ export default function Nav() {
       <div className="links">
         <a className={active === "about" ? "active" : ""} href="#about"><span>CH.01</span> ABOUT</a>
         <a className={active === "projects" ? "active" : ""} href="#projects"><span>CH.02</span> PROJECTS</a>
+        <a className={active === "achievements" ? "active" : ""} href="#achievements"><span>RECOGNITION</span></a>
         <a className={active === "timeline" ? "active" : ""} href="#timeline"><span>CH.03</span> FOCUS</a>
         <a className={active === "contact" ? "active" : ""} href="#contact"><span>CH.04</span> CONTACT</a>
       </div>
