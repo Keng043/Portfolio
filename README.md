@@ -43,10 +43,13 @@ npm.cmd run dev
 npm.cmd run check
 npm.cmd run build
 npm.cmd run smoke
+npm.cmd run visual:check
 npm.cmd start
 ```
 
-`check` ตรวจ ESLint, TypeScript, ความสอดคล้องของข้อมูลผลงาน และการตรวจสอบข้อมูลผู้ชมเบื้องต้น `smoke` เปิดเว็บที่ build แล้วชั่วคราวเพื่อตรวจหน้าเว็บและ API GitHub Actions จะตรวจและสร้างเว็บเมื่อมี push ไป main หรือเปิด pull request
+`check` ตรวจ ESLint, TypeScript, ข้อมูลผลงาน และทดสอบสถิติด้วย PostgreSQL ในเครื่อง `smoke` เปิดเว็บที่ build แล้วชั่วคราวเพื่อตรวจหน้าเว็บและ API GitHub Actions จะตรวจและสร้างเว็บเมื่อมี push ไป main หรือเปิด pull request
+
+`visual:check` ใช้ Chrome หรือ Edge ที่ติดตั้งในเครื่องเพื่อตรวจหน้าจอเดสก์ท็อปและมือถือหลัง build หากติดตั้งไว้ตำแหน่งอื่นให้ตั้ง `CHROME_PATH` เป็นตำแหน่งไฟล์โปรแกรม
 
 ## แก้ไขผลงาน
 
@@ -65,7 +68,9 @@ npm.cmd start
 - `NEXT_PUBLIC_SUPABASE_URL` และ `SUPABASE_SERVICE_ROLE_KEY` ใช้กับสถิติผู้ชม เก็บ service role key ฝั่งเซิร์ฟเวอร์เท่านั้น
 - `VISITOR_TRUST_PROXY=true` ใช้ได้เมื่อ proxy เขียนทับ `X-Forwarded-For` จากผู้ใช้แล้ว
 
-Supabase ต้องมี RPC `register_visitor` ที่รับ `p_session_id` และนับ session ซ้ำได้อย่างปลอดภัย รวมถึง `get_visitor_stats` ที่คืน `online_visitors` และ `total_visits` ระบบจะแสดง STATS OFFLINE เมื่อบริการไม่พร้อม
+ก่อนเปิดใช้สถิติ ให้นำ `supabase/portfolio_visitors.sql` ไปรันใน Supabase SQL Editor ของโครงการที่ต้องการ SQL นี้สร้างตารางและฟังก์ชันแยกจากตัวนับเดิม โดยไม่นำยอดเดิมมารวมอัตโนมัติ จากนั้นตั้งค่าตัวแปร Supabase ฝั่งเซิร์ฟเวอร์และเผยแพร่เว็บ
+
+เว็บส่งสถานะทุก 30 วินาทีขณะหน้าเว็บปรากฏอยู่ นับแต่ละ session ครั้งเดียว และนับออนไลน์เมื่อมีสถานะใน 90 วินาทีล่าสุด ระบบจะแสดง STATS OFFLINE เมื่อบริการไม่พร้อม
 
 ตัวจำกัดคำขอในแอปทำงานแยกตาม process ควรตั้ง rate limit ที่ edge หรือ proxy เพิ่มเติมเมื่อเผยแพร่หลาย instance และตรวจ RPC กับฐานข้อมูลจริงก่อนเปิดใช้สถิติ
 

@@ -62,6 +62,9 @@ export const PROJECT_DETAILS: ProjectDetail[] = [
     role: "Development / System integration",
     technologies: ["Web App", "AI", "Emergency System"],
     result: "ได้เว็บแอปต้นแบบที่รวมช่องทางช่วยเหลือและข้อมูลเบื้องต้นไว้ในระบบเดียว",
+    images: [
+      { src: "/projects/smart-sos-hub/home-preview.png", label: "FRONTEND / HOME", caption: "ภาพหน้าหลัก Smart SOS Hub ส่วนเบอร์ฉุกเฉิน จากการรันเว็บในเครื่อง" },
+    ],
   },
   {
     slug: "attendance",

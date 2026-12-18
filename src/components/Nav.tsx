@@ -15,12 +15,12 @@ type Channel = typeof CHANNELS[number]["id"];
 
 function getVisitorId(): string | null {
   try {
-    const stored = localStorage.getItem(VISITOR_SESSION_KEY);
+    const stored = sessionStorage.getItem(VISITOR_SESSION_KEY);
     if (isVisitorId(stored)) return stored;
   } catch {}
   if (!globalThis.crypto?.randomUUID) return null;
   const id = crypto.randomUUID();
-  try { localStorage.setItem(VISITOR_SESSION_KEY, id); } catch {}
+  try { sessionStorage.setItem(VISITOR_SESSION_KEY, id); } catch {}
   return id;
 }
 
@@ -39,6 +39,16 @@ export default function Nav() {
       if (refreshing || document.visibilityState === "hidden") return;
       refreshing = true;
       try {
+        if (visitorId.current) {
+          const registration = await fetch("/api/visitor", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ sessionId: visitorId.current }), signal: controller.signal,
+          });
+          if (!registration.ok) {
+            if (!controller.signal.aborted) setStats(null);
+            return;
+          }
+        }
         const response = await fetch("/api/visitor", { cache: "no-store", signal: controller.signal });
         const data = response.ok ? parseVisitorStats(await response.json()) : null;
         if (!controller.signal.aborted) setStats(data);
@@ -48,18 +58,7 @@ export default function Nav() {
         refreshing = false;
       }
     };
-    const register = async () => {
-      if (visitorId.current) {
-        try {
-          await fetch("/api/visitor", {
-            method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ sessionId: visitorId.current }), signal: controller.signal,
-          });
-        } catch {}
-      }
-      if (!controller.signal.aborted) await refresh();
-    };
-    void register();
+    void refresh();
     const timer = window.setInterval(() => void refresh(), 30000);
     const onVisibility = () => { if (document.visibilityState === "visible") void refresh(); };
     document.addEventListener("visibilitychange", onVisibility);

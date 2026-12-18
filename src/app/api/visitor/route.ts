@@ -39,7 +39,7 @@ export async function POST(request: Request) {
   const supabase = getSupabase();
   if (!supabase) return reply({ error: "Visitor service is not configured" }, 503);
   try {
-    const { error } = await supabase.rpc("register_visitor", { p_session_id: sessionId });
+    const { error } = await supabase.rpc("portfolio_touch_visitor", { p_session_id: sessionId });
     if (error) return reply({ error: "Visitor service failed" }, 502);
     return reply({ ok: true });
   } catch {
@@ -52,7 +52,7 @@ export async function GET(request: Request) {
   const supabase = getSupabase();
   if (!supabase) return reply({ error: "Visitor service is not configured" }, 503);
   try {
-    const { data, error } = await supabase.rpc("get_visitor_stats");
+    const { data, error } = await supabase.rpc("portfolio_visitor_stats");
     const stats = parseVisitorStats(data);
     if (error || !stats) return reply({ error: "Visitor service failed" }, 502);
     return reply({ online_visitors: stats.online, total_visits: stats.visits });

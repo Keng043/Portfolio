@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 
 const AWARDS = [
   {
@@ -33,7 +34,8 @@ export default function RecognitionCarousel() {
 
   const selectAward = (index: number) => {
     setActive(index);
-    trackRef.current?.children[index]?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    trackRef.current?.children[index]?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest", inline: "center" });
   };
 
   return (
@@ -46,7 +48,11 @@ export default function RecognitionCarousel() {
             onClick={() => selectAward(index)}
             tabIndex={0}
             onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") selectAward(index);
+              if (event.target !== event.currentTarget) return;
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                selectAward(index);
+              }
             }}
             aria-current={active === index ? "true" : undefined}
           >
@@ -61,9 +67,9 @@ export default function RecognitionCarousel() {
               <span>TEAM / {award.team}</span>
               <span>{award.meta}</span>
             </div>
-            <a className="recognition-case-link" href={award.href} onClick={(event) => event.stopPropagation()}>
+            <Link className="recognition-case-link" href={award.href} onClick={(event) => event.stopPropagation()}>
               VIEW CASE STUDY <b>→</b>
-            </a>
+            </Link>
           </article>
         ))}
       </div>

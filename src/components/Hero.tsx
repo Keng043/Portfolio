@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import Link from "next/link";
 import { LINKS, type SkillNode } from "@/data/nodes";
 
 export default function Hero({ nodes }: { nodes: SkillNode[] }) {
@@ -54,6 +55,12 @@ export default function Hero({ nodes }: { nodes: SkillNode[] }) {
       </div>
 
       <div className="network-wrap" onMouseLeave={() => { setPreview(null); if (netRef.current) netRef.current.style.transform = ""; }}>
+        <nav className="mobile-node-list" aria-label="Featured project links">
+          <span>PROJECT MAP</span>
+          {nodes.map((node) => (
+            <Link key={node.id} href={node.href}>{node.label}<span aria-hidden="true">→</span></Link>
+          ))}
+        </nav>
         <svg ref={netRef} className="net-svg" viewBox="0 0 480 480">
           <defs>
             <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
