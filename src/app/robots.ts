@@ -5,6 +5,6 @@ export default function robots(): MetadataRoute.Robots {
   const base = getSiteUrl();
   return {
     rules: { userAgent: "*", allow: "/", disallow: "/api/" },
-    ...(base ? { sitemap: new URL("/sitemap.xml", base).href } : {}),
+    sitemap: new URL("/sitemap.xml", base).href,
   };
 }

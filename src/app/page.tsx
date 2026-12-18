@@ -2,20 +2,23 @@ import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
 import ProjectsPreview from "@/components/ProjectsPreview";
 import RecognitionCarousel from "@/components/RecognitionCarousel";
-import { FEATURED_PROJECT_IDS, NODE_POSITIONS, type Project, type SkillNode } from "@/data/nodes";
+import { SHOWCASE_PROJECT_IDS, NODE_POSITIONS, type Project, type SkillNode } from "@/data/nodes";
 import { getProjectDetail } from "@/data/projectDetails";
+import { PROJECT_ARCHITECTURES } from "@/data/projectExperiences";
 import type { Metadata } from "next";
 import { getSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
-  ...(getSiteUrl() ? { alternates: { canonical: "/" } } : {}),
+  alternates: { canonical: new URL("/", getSiteUrl()).href },
 };
 
-const projects: Project[] = FEATURED_PROJECT_IDS.flatMap((id) => {
+const projects: Project[] = SHOWCASE_PROJECT_IDS.flatMap((id) => {
   const detail = getProjectDetail(id);
   return detail ? [{
     id, index: detail.index, title: detail.title, description: detail.summary,
     href: `/projects/${id}`, tags: detail.technologies.join(" · "), role: detail.role,
+    hasArchitecture: Boolean(PROJECT_ARCHITECTURES[id]),
+    previewLabel: id === "ai-security-agent" ? "SAMPLE REPORT" : detail.images?.length ? "VIEW IMAGES" : undefined,
   }] : [];
 });
 
@@ -136,5 +139,5 @@ export default function Home() {
             <article className="roadmap-step next"><span>04 / NEXT</span><strong>Cybersecurity</strong><small>ทิศทางที่กำลังสำรวจต่อ</small></article>
           </div>
         </div>
-      </section><Footer /></main></>;
+      </section></main><Footer /></>;
 }

@@ -2,6 +2,9 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ImageLightbox from "@/components/ImageLightbox";
+import ArchitectureExplorer from "@/components/ArchitectureExplorer";
+import ReportPreview from "@/components/ReportPreview";
+import { PROJECT_ARCHITECTURES } from "@/data/projectExperiences";
 import { PROJECT_DETAILS, getProjectDetail } from "@/data/projectDetails";
 import { getSiteUrl } from "@/lib/site-url";
 
@@ -16,12 +19,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${project.title} | Kong's Portfolio`,
     description: project.summary,
-    ...(getSiteUrl() ? { alternates: { canonical: `/projects/${project.slug}` } } : {}),
+    alternates: { canonical: new URL(`/projects/${project.slug}`, getSiteUrl()).href },
     openGraph: {
       title: project.title,
       description: project.summary,
       type: "article",
-      ...(getSiteUrl() ? { url: `/projects/${project.slug}` } : {}),
+      url: new URL(`/projects/${project.slug}`, getSiteUrl()).href,
     },
   };
 }
@@ -63,15 +66,23 @@ export default async function ProjectDetailPage({
       </section>
 
       {project.images && (
-        <section className="project-gallery project-gallery-real" aria-label={`${project.title} image gallery`}>
+        <section id="project-preview" className="project-media-section" aria-label={`${project.title} image gallery`}>
+          <div className="media-heading">
+            <div className="section-kicker">PROJECT PREVIEW</div>
+            <h2>ภาพจากโครงการ</h2>
+          </div>
+          <div className="project-gallery project-gallery-real">
           {project.images.map((image, index) => (
             <figure className={index === 0 ? "gallery-image gallery-image-main" : "gallery-image"} key={image.src}>
               <ImageLightbox src={image.src} alt={image.caption ?? `${project.title} image ${index + 1}`} label={image.label} />
               <figcaption><span>{image.label}</span>{image.caption && <small>{image.caption}</small>}</figcaption>
             </figure>
           ))}
+          </div>
         </section>
       )}
+
+      {project.slug === "ai-security-agent" && <ReportPreview />}
 
       {hasContent(project.motivation) && (
         <section className="project-context">
@@ -89,6 +100,10 @@ export default async function ProjectDetailPage({
         {hasContent(project.role) && <StoryBlock number="03" title="MY ROLE" text={project.role} />}
         {hasContent(project.result) && <StoryBlock number="04" title="RESULT" text={project.result} />}
       </section>
+
+      {PROJECT_ARCHITECTURES[project.slug] && (
+        <ArchitectureExplorer steps={PROJECT_ARCHITECTURES[project.slug]} />
+      )}
 
       {hasContent(project.howItWorks) && (
         <section className="project-how-it-works">

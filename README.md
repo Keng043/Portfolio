@@ -58,13 +58,13 @@ npm.cmd start
 - `src/app/projects/[slug]/page.tsx` แสดงหน้ารายละเอียด
 - `public/projects/` เก็บรูปประกอบ
 
-เพิ่มข้อมูลใน `PROJECT_DETAILS` แล้วเพิ่ม slug ใน `FEATURED_PROJECT_IDS` หากต้องการแสดงบนหน้าแรก จากนั้นรัน `npm.cmd run content:check`
+เพิ่มข้อมูลใน `PROJECT_DETAILS` แล้วเพิ่ม slug ใน `SHOWCASE_PROJECT_IDS` หากต้องการแสดงในหน้ารวมผลงาน เลือก 3 งานเด่นผ่าน `FEATURED_PROJECT_IDS` จากนั้นรัน `npm.cmd run content:check`
 
 ## ตั้งค่าการเผยแพร่
 
 คัดลอก `.env.example` เป็น `.env.local` และตั้งค่าเอง
 
-- `SITE_URL` เป็น URL หลักของเว็บไซต์ เช่น `https://portfolio.example` ตั้งค่าก่อน build เพื่อสร้าง canonical, sitemap และลิงก์ใน robots.txt หากไม่ตั้งค่า sitemap จะไม่มี URL
+- `SITE_URL` เป็น URL หลักของเว็บไซต์ เช่น `https://portfolio.example` ตั้งค่าก่อน build เพื่อสร้าง canonical, sitemap และลิงก์ใน robots.txt หากไม่ตั้งค่าจะใช้ https://keng-portfolio-theta.vercel.app เป็นค่าเริ่มต้น
 - `NEXT_PUBLIC_SUPABASE_URL` และ `SUPABASE_SERVICE_ROLE_KEY` ใช้กับสถิติผู้ชม เก็บ service role key ฝั่งเซิร์ฟเวอร์เท่านั้น
 - `VISITOR_TRUST_PROXY=true` ใช้ได้เมื่อ proxy เขียนทับ `X-Forwarded-For` จากผู้ใช้แล้ว
 

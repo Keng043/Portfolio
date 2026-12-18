@@ -5,7 +5,7 @@ import SmoothScrollProvider from "@/components/SmoothScrollProvider";
 import { getSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
-  metadataBase: getSiteUrl() ?? new URL("http://localhost:3000"),
+  metadataBase: getSiteUrl(),
   title: "Kong — Computer Science Student",
   description:
     "Kongkiat's portfolio — Computer Vision, OpenCV, Cybersecurity, and IoT innovation.",
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="th">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link

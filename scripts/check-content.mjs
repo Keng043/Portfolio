@@ -13,7 +13,7 @@ function loadData(path) {
 }
 
 const { PROJECT_DETAILS } = loadData("src/data/projectDetails.ts");
-const { FEATURED_PROJECT_IDS, NODE_POSITIONS, LINKS } = loadData("src/data/nodes.ts");
+const { FEATURED_PROJECT_IDS, SHOWCASE_PROJECT_IDS, NODE_POSITIONS, LINKS } = loadData("src/data/nodes.ts");
 const errors = [];
 const slugs = new Set();
 for (const project of PROJECT_DETAILS) {
@@ -32,9 +32,12 @@ for (const project of PROJECT_DETAILS) {
 }
 const featured = new Set(FEATURED_PROJECT_IDS);
 if (featured.size !== FEATURED_PROJECT_IDS.length) errors.push("Duplicate featured project");
-for (const id of featured) if (!slugs.has(id)) errors.push(`Unknown featured project: ${id}`);
+const showcase = new Set(SHOWCASE_PROJECT_IDS);
+if (showcase.size !== SHOWCASE_PROJECT_IDS.length) errors.push("Duplicate showcase project");
+for (const id of showcase) if (!slugs.has(id)) errors.push(`Unknown showcase project: ${id}`);
+for (const id of featured) if (!showcase.has(id)) errors.push(`Featured project missing from showcase: ${id}`);
 const nodes = new Set(NODE_POSITIONS.map((node) => node.id));
-for (const id of nodes) if (!featured.has(id)) errors.push(`Node has no featured project: ${id}`);
+for (const id of nodes) if (!showcase.has(id)) errors.push(`Node has no showcase project: ${id}`);
 for (const link of LINKS) for (const id of link) if (!nodes.has(id)) errors.push(`Unknown node in link: ${id}`);
 const recognition = readFileSync("src/components/RecognitionCarousel.tsx", "utf8");
 for (const match of recognition.matchAll(/href: "\/projects\/([^"]+)"/g)) {

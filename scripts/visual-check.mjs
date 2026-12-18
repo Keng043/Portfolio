@@ -115,7 +115,33 @@ try {
       mkdirSync(process.env.VISUAL_OUTPUT_DIR, { recursive: true });
       writeFileSync(join(process.env.VISUAL_OUTPUT_DIR, `${name}.png`), Buffer.from(image.data, "base64"));
     }
-    console.log(`${name} viewport checks passed.`);
+    const timing = await evaluate("(() => { const n = performance.getEntriesByType('navigation')[0]; return { dom: Math.round(n.domContentLoadedEventEnd), load: Math.round(n.loadEventEnd) }; })()");
+    await evaluate("document.querySelector('.project-archive summary').click()");
+    await waitFor(() => evaluate("document.querySelector('.project-archive').open"), "project archive");
+    const cards = await evaluate("({ featured: document.querySelectorAll('.featured-project-card').length, archive: document.querySelectorAll('.project-index-item').length, width: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth })");
+    assert.equal(cards.featured, 3);
+    assert.equal(cards.archive, 7);
+    assert.ok(cards.width <= cards.viewport + 1, name + " archive overflow");
+    if (!mobile) {
+      await evaluate("document.querySelector('.project-index-item').focus()");
+      await send("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowDown", code: "ArrowDown" });
+      await send("Input.dispatchKeyEvent", { type: "keyUp", key: "ArrowDown", code: "ArrowDown" });
+      await waitFor(() => evaluate("document.activeElement === document.querySelectorAll('.project-index-item')[1]"), "archive keyboard navigation");
+    }
+    await send("Page.navigate", { url: base + "/projects/phantom-trace" });
+    await waitFor(() => evaluate("location.pathname === '/projects/phantom-trace' && document.readyState === 'complete' && !!document.querySelector('.architecture-flow button')"), "architecture page");
+    await delay(500);
+    await evaluate("document.querySelectorAll('.architecture-flow button')[1].click()");
+    await waitFor(() => evaluate("document.querySelectorAll('.architecture-flow button')[1].getAttribute('aria-pressed') === 'true'"), "architecture selection");
+    const architectureWidth = await evaluate("({ width: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth })");
+    assert.ok(architectureWidth.width <= architectureWidth.viewport + 1, name + " architecture overflow");
+    await send("Page.navigate", { url: base + "/projects/ai-security-agent" });
+    await waitFor(() => evaluate("location.pathname === '/projects/ai-security-agent' && document.readyState === 'complete' && !!document.querySelector('.report-preview details')"), "report page");
+    await evaluate("document.querySelector('.report-preview summary').click()");
+    assert.equal(await evaluate("document.querySelectorAll('.report-preview li').length"), 3);
+    const reportWidth = await evaluate("({ width: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth })");
+    assert.ok(reportWidth.width <= reportWidth.viewport + 1, name + " report overflow");
+    console.log(`${name} viewport checks passed. Local navigation: ${timing.dom} ms DOM, ${timing.load} ms load.`);
   }
 } finally {
   socket?.close();

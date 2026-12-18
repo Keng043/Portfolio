@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit --incremental false",
     "content:check": "node scripts/check-content.mjs",
     "test": "node --experimental-strip-types --test tests/visitor.test.mjs tests/visitor-database.test.mjs",
-    "smoke": "node scripts/smoke.mjs",
+    "smoke": "node --experimental-strip-types scripts/smoke.mjs",
     "visual:check": "node scripts/visual-check.mjs",
     "check": "npm run lint && npm run typecheck && npm run content:check && npm test"
   },
