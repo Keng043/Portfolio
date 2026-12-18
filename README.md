@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kong's Portfolio
 
-## Getting Started
+Portfolio สำหรับนำเสนอผลงานด้าน Computer Vision, Software, Cybersecurity และ IoT สร้างด้วย Next.js App Router, React และ TypeScript
 
-First, run the development server:
+## เริ่มใช้งาน
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+ใช้ Node.js 22.18 ขึ้นไป แล้วเปิด PowerShell ในโฟลเดอร์โครงการ
+
+```powershell
+npm.cmd ci
+npm.cmd run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+เปิด http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## ตรวจสอบและสร้างเว็บ
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```powershell
+npm.cmd run check
+npm.cmd run build
+npm.cmd run smoke
+npm.cmd start
+```
 
-## Learn More
+`check` ตรวจ ESLint, TypeScript, ความสอดคล้องของข้อมูลผลงาน และการตรวจสอบข้อมูลผู้ชมเบื้องต้น `smoke` เปิดเว็บที่ build แล้วชั่วคราวเพื่อตรวจหน้าเว็บและ API GitHub Actions จะตรวจและสร้างเว็บเมื่อมี push ไป main หรือเปิด pull request
 
-To learn more about Next.js, take a look at the following resources:
+## แก้ไขผลงาน
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `src/data/projectDetails.ts` เป็นข้อมูลหลักของหน้าผลงาน รวมถึงชื่อ คำอธิบาย บทบาท และรูป
+- `src/data/nodes.ts` กำหนดลำดับผลงานเด่น ตำแหน่งจุดบนแผนภาพ และเส้นเชื่อม
+- `src/app/projects/[slug]/page.tsx` แสดงหน้ารายละเอียด
+- `public/projects/` เก็บรูปประกอบ
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+เพิ่มข้อมูลใน `PROJECT_DETAILS` แล้วเพิ่ม slug ใน `FEATURED_PROJECT_IDS` หากต้องการแสดงบนหน้าแรก จากนั้นรัน `npm.cmd run content:check`
 
-## Deploy on Vercel
+## ตั้งค่าการเผยแพร่
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+คัดลอก `.env.example` เป็น `.env.local` และตั้งค่าเอง
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `SITE_URL` เป็น URL หลักของเว็บไซต์ เช่น `https://portfolio.example` ตั้งค่าก่อน build เพื่อสร้าง canonical, sitemap และลิงก์ใน robots.txt หากไม่ตั้งค่า sitemap จะไม่มี URL
+- `NEXT_PUBLIC_SUPABASE_URL` และ `SUPABASE_SERVICE_ROLE_KEY` ใช้กับสถิติผู้ชม เก็บ service role key ฝั่งเซิร์ฟเวอร์เท่านั้น
+- `VISITOR_TRUST_PROXY=true` ใช้ได้เมื่อ proxy เขียนทับ `X-Forwarded-For` จากผู้ใช้แล้ว
+
+Supabase ต้องมี RPC `register_visitor` ที่รับ `p_session_id` และนับ session ซ้ำได้อย่างปลอดภัย รวมถึง `get_visitor_stats` ที่คืน `online_visitors` และ `total_visits` ระบบจะแสดง STATS OFFLINE เมื่อบริการไม่พร้อม
+
+ตัวจำกัดคำขอในแอปทำงานแยกตาม process ควรตั้ง rate limit ที่ edge หรือ proxy เพิ่มเติมเมื่อเผยแพร่หลาย instance และตรวจ RPC กับฐานข้อมูลจริงก่อนเปิดใช้สถิติ
+
+ห้าม commit ไฟล์ที่มี secret จริง

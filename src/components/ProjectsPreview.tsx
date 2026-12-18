@@ -1,18 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
-import { PROJECTS } from "@/data/nodes";
+import type { Project } from "@/data/nodes";
 
-export default function ProjectsPreview() {
-  const [selectedId, setSelectedId] = useState(PROJECTS[0]?.id ?? "");
-  const selected = PROJECTS.find((project) => project.id === selectedId) ?? PROJECTS[0];
+export default function ProjectsPreview({ projects }: { projects: Project[] }) {
+  const [selectedId, setSelectedId] = useState(projects[0]?.id ?? "");
+  const buttons = useRef(new Map<string, HTMLButtonElement>());
+  const selected = projects.find((project) => project.id === selectedId) ?? projects[0];
+
+  const focusProject = (index: number) => {
+    const project = projects[index];
+    if (!project) return;
+    setSelectedId(project.id);
+    buttons.current.get(project.id)?.focus();
+  };
 
   const selectRelative = (currentId: string, delta: number) => {
-    const index = PROJECTS.findIndex((project) => project.id === currentId);
+    const index = projects.findIndex((project) => project.id === currentId);
     if (index < 0) return;
-    const nextIndex = (index + delta + PROJECTS.length) % PROJECTS.length;
-    setSelectedId(PROJECTS[nextIndex].id);
+    const nextIndex = (index + delta + projects.length) % projects.length;
+    focusProject(nextIndex);
   };
 
   return (
@@ -23,19 +31,24 @@ export default function ProjectsPreview() {
           <h2>PROJECT INDEX</h2>
           <p>เลือกงานที่ต้องการดูรายละเอียด</p>
         </div>
-        <span className="project-selector-count">{PROJECTS.length.toString().padStart(2, "0")} ENTRIES</span>
+        <span className="project-selector-count">{projects.length.toString().padStart(2, "0")} ENTRIES</span>
       </div>
       <div className="project-selector">
-        <div className="project-index-list" role="list" aria-label="Project index">
-          {PROJECTS.map((project) => {
+        <div className="project-index-list" role="group" aria-label="Project index">
+          {projects.map((project) => {
             const active = project.id === selected?.id;
             return (
               <button
                 key={project.id}
+                ref={(element) => {
+                  if (element) buttons.current.set(project.id, element);
+                  else buttons.current.delete(project.id);
+                }}
                 type="button"
                 className={`project-index-item${active ? " active" : ""}`}
                 onClick={() => setSelectedId(project.id)}
                 onMouseEnter={() => setSelectedId(project.id)}
+                onFocus={() => setSelectedId(project.id)}
                 aria-pressed={active}
                 aria-label={`${project.index}: ${project.title}`}
                 onKeyDown={(event) => {
@@ -49,11 +62,11 @@ export default function ProjectsPreview() {
                   }
                   if (event.key === "Home") {
                     event.preventDefault();
-                    setSelectedId(PROJECTS[0].id);
+                    focusProject(0);
                   }
                   if (event.key === "End") {
                     event.preventDefault();
-                    setSelectedId(PROJECTS[PROJECTS.length - 1].id);
+                    focusProject(projects.length - 1);
                   }
                 }}
               >
@@ -76,7 +89,7 @@ export default function ProjectsPreview() {
             </div>
             <div className="project-preview-footer">
               <span>CASE STUDY / READY</span>
-              <Link className="view-link" href={`/projects/${selected.id}`}>
+              <Link className="view-link" href={selected.href}>
                 OPEN CASE STUDY →
               </Link>
             </div>

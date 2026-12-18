@@ -1,16 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { NODES, LINKS, type SkillNode } from "@/data/nodes";
+import { useCallback, useRef, useState } from "react";
+import { LINKS, type SkillNode } from "@/data/nodes";
 
-const byId = Object.fromEntries(NODES.map((node) => [node.id, node]));
-
-export default function Hero() {
+export default function Hero({ nodes }: { nodes: SkillNode[] }) {
+  const byId = Object.fromEntries(nodes.map((node) => [node.id, node]));
   const [active, setActive] = useState<SkillNode | null>(null);
   const [preview, setPreview] = useState<SkillNode | null>(null);
-  const [mobileZoom, setMobileZoom] = useState(1);
-  const [mobilePan, setMobilePan] = useState({ x: 0, y: 0 });
-  const touchRef = useRef({ distance: 0, zoom: 1, x: 0, y: 0, panX: 0, panY: 0, mode: "none" as "none" | "pan" | "pinch" });
   const netRef = useRef<SVGSVGElement>(null);
 
   const handleMouseMove = useCallback((event: React.MouseEvent) => {
@@ -18,34 +14,12 @@ export default function Hero() {
     const cy = window.innerHeight / 2;
     const dx = (event.clientX - cx) / cx;
     const dy = (event.clientY - cy) / cy;
-    if (netRef.current && window.innerWidth > 720) {
+    if (netRef.current && window.innerWidth > 720 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       netRef.current.style.transform = `translate(${dx * 7}px, ${dy * 7}px)`;
     }
   }, []);
 
   const visibleNode = preview ?? active;
-  const clampZoom = (value: number) => Math.min(2.1, Math.max(1, value));
-  const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
-    if (event.touches.length === 2) {
-      const a = event.touches[0]; const b = event.touches[1];
-      touchRef.current = { distance: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), zoom: mobileZoom, x: 0, y: 0, panX: mobilePan.x, panY: mobilePan.y, mode: "pinch" };
-    } else if (event.touches.length === 1) {
-      const t = event.touches[0];
-      touchRef.current = { distance: 0, zoom: mobileZoom, x: t.clientX, y: t.clientY, panX: mobilePan.x, panY: mobilePan.y, mode: "pan" };
-    }
-  };
-  const handleTouchMove = (event: React.TouchEvent<HTMLDivElement>) => {
-    if (event.touches.length === 2 && touchRef.current.mode === "pinch") {
-      event.preventDefault();
-      const a = event.touches[0]; const b = event.touches[1];
-      const distance = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
-      if (touchRef.current.distance > 0) setMobileZoom(clampZoom(touchRef.current.zoom * (distance / touchRef.current.distance)));
-    } else if (event.touches.length === 1 && touchRef.current.mode === "pan") {
-      event.preventDefault();
-      const t = event.touches[0];
-      setMobilePan({ x: touchRef.current.panX + t.clientX - touchRef.current.x, y: touchRef.current.panY + t.clientY - touchRef.current.y });
-    }
-  };
   const calloutLeft = visibleNode ? Math.min(visibleNode.x + 28, 480 - 232) : 0;
   const calloutTop = visibleNode ? Math.max(visibleNode.y - 34, 12) : 0;
 
@@ -79,8 +53,8 @@ export default function Hero() {
         </div>
       </div>
 
-      <div className="network-wrap" onMouseLeave={() => setPreview(null)} onTouchStart={handleTouchStart} onTouchMove={handleTouchMove}>
-        <svg ref={netRef} className="net-svg" viewBox="0 0 480 480" style={{ transform: `translate(${mobilePan.x}px, ${mobilePan.y}px) scale(${mobileZoom})` }}>
+      <div className="network-wrap" onMouseLeave={() => { setPreview(null); if (netRef.current) netRef.current.style.transform = ""; }}>
+        <svg ref={netRef} className="net-svg" viewBox="0 0 480 480">
           <defs>
             <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
               <feGaussianBlur stdDeviation="3.2" result="blur" />
@@ -117,7 +91,7 @@ export default function Hero() {
           </g>
 
           <g>
-            {NODES.map((node) => {
+            {nodes.map((node) => {
               const selected = active?.id === node.id;
               return (
                 <g
@@ -127,11 +101,15 @@ export default function Hero() {
                   onClick={() => setActive(node)}
                   tabIndex={0}
                   role="button"
+                  aria-pressed={selected}
                   aria-label={`Explore ${node.label}`}
                   onFocus={() => setPreview(node)}
                   onBlur={() => setPreview(null)}
                   onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") setActive(node);
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      setActive(node);
+                    }
                   }}
                 >
                   <circle className="node-hit" cx={node.x} cy={node.y} r={18} />
@@ -155,7 +133,7 @@ export default function Hero() {
             <div className="label">{visibleNode.label}</div>
             <p>{visibleNode.desc}</p>
             <div className="tags">{visibleNode.tags}</div>
-            <a className="explore" href={visibleNode.href}>EXPLORE →</a>
+            <a className="explore" href={visibleNode.href}>VIEW CASE STUDY →</a>
           </div>
         )}
       </div>

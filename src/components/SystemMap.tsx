@@ -1,14 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { NODES, LINKS, type SkillNode } from "@/data/nodes";
+import { LINKS, type SkillNode } from "@/data/nodes";
 
-const mapNodes = NODES.filter((node) => node.id !== "proj");
-
-export default function SystemMap() {
+export default function SystemMap({ nodes: mapNodes }: { nodes: SkillNode[] }) {
   const [active, setActive] = useState<SkillNode | null>(null);
   const [preview, setPreview] = useState<SkillNode | null>(null);
-  const nodeById = Object.fromEntries(NODES.map((node) => [node.id, node]));
+  const visibleNode = preview ?? active;
+  const nodeById = Object.fromEntries(mapNodes.map((node) => [node.id, node]));
 
   return (
     <section id="system-map" className="system-map-section">
@@ -64,12 +63,12 @@ export default function SystemMap() {
           })}
         </svg>
         <div className="map-footer"><span>EXPLORE A NODE</span><span>{active ? `SELECTED / ${active.label}` : preview ? `PREVIEW / ${preview.label}` : "AWAITING INPUT"}</span></div>
-        {(preview || active) && (
+        {visibleNode && (
           <div className={`map-detail ${preview ? "map-detail-preview" : ""}`} role="status" aria-live="polite">
-            <span className="map-detail-id">NODE / {(preview || active)!.id.toUpperCase()}</span>
-            <strong>{(preview || active)!.label}</strong>
-            <p>{(preview || active)!.desc}</p>
-            <a href={(preview || active)!.href} target="_blank" rel="noopener noreferrer">EXPLORE NODE →</a>
+            <span className="map-detail-id">NODE / {visibleNode.id.toUpperCase()}</span>
+            <strong>{visibleNode.label}</strong>
+            <p>{visibleNode.desc}</p>
+            <a href={visibleNode.href}>VIEW CASE STUDY →</a>
           </div>
         )}
       </div>

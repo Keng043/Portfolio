@@ -1,10 +1,29 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ImageLightbox from "@/components/ImageLightbox";
 import { PROJECT_DETAILS, getProjectDetail } from "@/data/projectDetails";
+import { getSiteUrl } from "@/lib/site-url";
 
 export function generateStaticParams() {
   return PROJECT_DETAILS.map((project) => ({ slug: project.slug }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const project = getProjectDetail(slug);
+  if (!project) return { title: "Project not found" };
+  return {
+    title: `${project.title} | Kong's Portfolio`,
+    description: project.summary,
+    ...(getSiteUrl() ? { alternates: { canonical: `/projects/${project.slug}` } } : {}),
+    openGraph: {
+      title: project.title,
+      description: project.summary,
+      type: "article",
+      ...(getSiteUrl() ? { url: `/projects/${project.slug}` } : {}),
+    },
+  };
 }
 
 const hasContent = (text?: string) => Boolean(text && !text.startsWith("พื้นที่สำหรับ"));
@@ -114,6 +133,7 @@ export default async function ProjectDetailPage({
 
       <footer className="project-detail-footer">
         <Link href="/#projects" className="detail-back">← BACK TO PROJECTS</Link>
+        {project.repositoryUrl && <a href={project.repositoryUrl} className="detail-contact" target="_blank" rel="noopener noreferrer">VIEW REPOSITORY ↗</a>}
         <Link href="/#contact" className="detail-contact">ESTABLISH CONNECTION →</Link>
       </footer>
     </main>

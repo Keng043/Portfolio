@@ -2,6 +2,30 @@ import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
 import ProjectsPreview from "@/components/ProjectsPreview";
 import RecognitionCarousel from "@/components/RecognitionCarousel";
+import { FEATURED_PROJECT_IDS, NODE_POSITIONS, type Project, type SkillNode } from "@/data/nodes";
+import { getProjectDetail } from "@/data/projectDetails";
+import type { Metadata } from "next";
+import { getSiteUrl } from "@/lib/site-url";
+
+export const metadata: Metadata = {
+  ...(getSiteUrl() ? { alternates: { canonical: "/" } } : {}),
+};
+
+const projects: Project[] = FEATURED_PROJECT_IDS.flatMap((id) => {
+  const detail = getProjectDetail(id);
+  return detail ? [{
+    id, index: detail.index, title: detail.title, description: detail.summary,
+    href: `/projects/${id}`, tags: detail.technologies.join(" · "), role: detail.role,
+  }] : [];
+});
+
+const nodes: SkillNode[] = NODE_POSITIONS.flatMap((position) => {
+  const project = projects.find((item) => item.id === position.id);
+  return project ? [{
+    ...position, label: project.title.toUpperCase(), desc: project.description,
+    tags: project.tags, href: project.href,
+  }] : [];
+});
 function About() {
   return (
     <section id="about" className="about-section">
@@ -71,7 +95,7 @@ function Footer() {
 }
 
 export default function Home() {
-  return <><Nav /><main><Hero /><About /><ProjectsPreview /><Achievements /><section id="timeline" className="focus-section">
+  return <><a className="skip-link" href="#main-content">Skip to content</a><Nav /><main id="main-content"><Hero nodes={nodes} /><About /><ProjectsPreview projects={projects} /><Achievements /><section id="timeline" className="focus-section">
         <div className="section-kicker">CH.03 — CURRENT DIRECTION</div>
         <div className="focus-head">
           <div>

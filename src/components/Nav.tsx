@@ -1,82 +1,119 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { isVisitorId, parseVisitorStats, type VisitorStats } from "@/lib/visitor-data";
 
 const VISITOR_SESSION_KEY = "portfolio_visitor_session";
+const CHANNELS = [
+  { id: "about", label: "ABOUT", chapter: "CH.01" },
+  { id: "projects", label: "PROJECTS", chapter: "CH.02" },
+  { id: "achievements", label: "RECOGNITION", chapter: "" },
+  { id: "timeline", label: "FOCUS", chapter: "CH.03" },
+  { id: "contact", label: "CONTACT", chapter: "CH.04" },
+] as const;
+type Channel = typeof CHANNELS[number]["id"];
 
-const CHANNELS = ["about", "projects", "achievements", "timeline", "contact"] as const;
+function getVisitorId(): string | null {
+  try {
+    const stored = localStorage.getItem(VISITOR_SESSION_KEY);
+    if (isVisitorId(stored)) return stored;
+  } catch {}
+  if (!globalThis.crypto?.randomUUID) return null;
+  const id = crypto.randomUUID();
+  try { localStorage.setItem(VISITOR_SESSION_KEY, id); } catch {}
+  return id;
+}
 
 export default function Nav() {
-  const [active, setActive] = useState<(typeof CHANNELS)[number]>("about");
-  const [online, setOnline] = useState(0);
-  const [visits, setVisits] = useState<number | null>(null);
+  const [active, setActive] = useState<Channel | null>(null);
+  const [stats, setStats] = useState<VisitorStats | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const visitorId = useRef<string | null>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    let sessionId = localStorage.getItem(VISITOR_SESSION_KEY);
-    if (!sessionId) {
-      sessionId = crypto.randomUUID();
-      localStorage.setItem(VISITOR_SESSION_KEY, sessionId);
-    }
-
-    const register = async () => {
-      try {
-        const response = await fetch("/api/visitor", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ sessionId }),
-        });
-        if (response.ok) {
-          const data = await response.json();
-          setVisits(data.totalVisits);
-        }
-      } catch {}
-    };
-
+    const controller = new AbortController();
+    visitorId.current ??= getVisitorId();
+    let refreshing = false;
     const refresh = async () => {
+      if (refreshing || document.visibilityState === "hidden") return;
+      refreshing = true;
       try {
-        const response = await fetch("/api/visitor", { cache: "no-store" });
-        if (response.ok) {
-          const data = await response.json();
-          setOnline(Number(data.online_visitors ?? 0));
-          setVisits(Number(data.total_visits ?? 0));
-        }
-      } catch {}
+        const response = await fetch("/api/visitor", { cache: "no-store", signal: controller.signal });
+        const data = response.ok ? parseVisitorStats(await response.json()) : null;
+        if (!controller.signal.aborted) setStats(data);
+      } catch {
+        if (!controller.signal.aborted) setStats(null);
+      } finally {
+        refreshing = false;
+      }
     };
-
-    register().then(refresh);
-    const timer = window.setInterval(refresh, 30000);
-    return () => window.clearInterval(timer);
+    const register = async () => {
+      if (visitorId.current) {
+        try {
+          await fetch("/api/visitor", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ sessionId: visitorId.current }), signal: controller.signal,
+          });
+        } catch {}
+      }
+      if (!controller.signal.aborted) await refresh();
+    };
+    void register();
+    const timer = window.setInterval(() => void refresh(), 30000);
+    const onVisibility = () => { if (document.visibilityState === "visible") void refresh(); };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, []);
 
   useEffect(() => {
-    const sections = CHANNELS.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]) setActive(visible[0].target.id as (typeof CHANNELS)[number]);
-      },
-      { rootMargin: "-25% 0px -55% 0px", threshold: [0.05, 0.25, 0.5] },
-    );
-    sections.forEach((section) => observer.observe(section));
+    if (!("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting);
+      if (visible[0]) setActive(visible[0].target.id as Channel);
+    }, { rootMargin: "-25% 0px -55% 0px", threshold: 0 });
+    CHANNELS.forEach(({ id }) => {
+      const section = document.getElementById(id);
+      if (section) observer.observe(section);
+    });
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuButton.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
+
   return (
-    <nav className="topnav">
-      <a className="brand" href="#home" aria-label="Kong home">
-        KONG<span> // CS STUDENT</span>
+    <nav className="topnav" aria-label="Main navigation">
+      <a className="brand" href="#home" aria-label="Kong home" onClick={() => setMenuOpen(false)}>
+        KONG<span>{" // CS STUDENT"}</span>
       </a>
-      <div className="visitor-status" aria-label={`${online} visitors online, ${visits ?? 0} total visits`}>
-        <span className="visitor-live">● {online} ONLINE</span>
-        <span className="visitor-divider">·</span>
-        <span>{visits === null ? "—" : visits} VISITS</span>
+      <div className="visitor-status" aria-label={stats ? `${stats.online} visitors online, ${stats.visits} visits` : "Visitor statistics unavailable"}>
+        {stats ? <><span className="visitor-live">● {stats.online} ONLINE</span><span className="visitor-divider">·</span><span>{stats.visits} VISITS</span></> : <span>STATS OFFLINE</span>}
       </div>
-      <div className="links">
-        <a className={active === "about" ? "active" : ""} href="#about"><span>CH.01</span> ABOUT</a>
-        <a className={active === "projects" ? "active" : ""} href="#projects"><span>CH.02</span> PROJECTS</a>
-        <a className={active === "achievements" ? "active" : ""} href="#achievements"><span>RECOGNITION</span></a>
-        <a className={active === "timeline" ? "active" : ""} href="#timeline"><span>CH.03</span> FOCUS</a>
-        <a className={active === "contact" ? "active" : ""} href="#contact"><span>CH.04</span> CONTACT</a>
+      <button ref={menuButton} type="button" className="menu-toggle" aria-expanded={menuOpen}
+        aria-controls="site-navigation" onClick={() => setMenuOpen(!menuOpen)}>
+        {menuOpen ? "CLOSE" : "MENU"}
+      </button>
+      <div id="site-navigation" className={`links${menuOpen ? " is-open" : ""}`}>
+        {CHANNELS.map(({ id, label, chapter }) => (
+          <a key={id} className={active === id ? "active" : ""} href={`#${id}`}
+            aria-current={active === id ? "location" : undefined} onClick={() => setMenuOpen(false)}>
+            {chapter && <span>{chapter}</span>} {label}
+          </a>
+        ))}
       </div>
     </nav>
   );

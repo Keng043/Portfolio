@@ -1,14 +1,23 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import "./globals.css";
 import SmoothScrollProvider from "@/components/SmoothScrollProvider";
+import { getSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
+  metadataBase: getSiteUrl() ?? new URL("http://localhost:3000"),
   title: "Kong — Computer Science Student",
   description:
     "Kongkiat's portfolio — Computer Vision, OpenCV, Cybersecurity, and IoT innovation.",
+  openGraph: {
+    title: "Kong — Computer Science Student",
+    description: "Computer Vision, software, cybersecurity and IoT projects by Kongkiat.",
+    type: "website",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>

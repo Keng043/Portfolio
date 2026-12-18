@@ -28,6 +28,7 @@ export interface ProjectDetail {
   motivation?: string;
   howItWorks?: string;
   images?: ProjectImage[];
+  repositoryUrl?: string;
 }
 
 export const PROJECT_DETAILS: ProjectDetail[] = [
@@ -39,12 +40,13 @@ export const PROJECT_DETAILS: ProjectDetail[] = [
     year: "2026",
     status: "BUILD LOG",
     summary:
-      "เว็บแอปพลิเคชันสำหรับบริหารจัดการทรัพยากรบุคคลภายในองค์กร โดยเน้นการจัดโครงสร้างข้อมูลและประสบการณ์การใช้งานให้เข้าถึงฟังก์ชันต่าง ๆ ได้อย่างเป็นระบบ",
-    problem: "พื้นที่สำหรับเล่าปัญหาและบริบทของโปรเจกต์ จะเติมรายละเอียดภายหลัง",
-    solution: "พื้นที่สำหรับอธิบายแนวคิดและวิธีแก้ปัญหา จะเติมรายละเอียดภายหลัง",
+      "เว็บแอปพลิเคชันสำหรับบริหารจัดการทรัพยากรบุคคลภายในองค์กร",
+    problem: "ข้อมูลและงานด้านบุคลากรมีหลายส่วน การจัดหน้าจอให้ค้นหาและเข้าถึงฟังก์ชันได้ง่ายจึงเป็นโจทย์สำคัญของส่วนหน้า",
+    solution: "พัฒนาหน้าบ้านของ OrgSpace โดยจัดโครงสร้างหน้าจอและองค์ประกอบ UI ให้ผู้ใช้เข้าถึงข้อมูลและฟังก์ชันที่เกี่ยวข้องได้เป็นระบบ",
     role: "Frontend / UI development",
     technologies: ["Frontend", "Web App"],
-    result: "พื้นที่สำหรับสรุปผลลัพธ์ของโปรเจกต์",
+    result: "ได้ส่วนหน้าของเว็บแอปสำหรับงานบริหารบุคลากร พร้อมโครงสร้างหน้าจอที่ใช้ต่อกับส่วนระบบอื่นได้",
+    repositoryUrl: "https://github.com/Keng043/orgspace-frontend",
   },
   {
     slug: "sos",
@@ -55,11 +57,11 @@ export const PROJECT_DETAILS: ProjectDetail[] = [
     status: "BUILD LOG",
     summary:
       "เว็บแอปพลิเคชันช่วยเหลือฉุกเฉินสำหรับเชียงใหม่ รวมเบอร์ฉุกเฉิน บันทึกข้อมูลสุขภาพ และ AI Chatbot สำหรับให้ข้อมูลเบื้องต้นแก่ผู้ใช้งาน",
-    problem: "พื้นที่สำหรับเล่าปัญหาและบริบทของโปรเจกต์ จะเติมรายละเอียดภายหลัง",
-    solution: "พื้นที่สำหรับอธิบายแนวคิดและวิธีแก้ปัญหา จะเติมรายละเอียดภายหลัง",
+    problem: "เมื่อเกิดเหตุฉุกเฉิน ผู้ใช้ต้องเข้าถึงเบอร์ช่วยเหลือและข้อมูลเบื้องต้นได้รวดเร็ว โครงการจึงมุ่งรวมข้อมูลที่จำเป็นไว้ในจุดเดียว",
+    solution: "พัฒนาเว็บแอปสำหรับเชียงใหม่ที่รวมเบอร์ฉุกเฉิน การบันทึกข้อมูลสุขภาพ และช่องทางถามข้อมูลเบื้องต้นผ่าน AI Chatbot",
     role: "Development / System integration",
     technologies: ["Web App", "AI", "Emergency System"],
-    result: "พื้นที่สำหรับสรุปผลลัพธ์ของโปรเจกต์",
+    result: "ได้เว็บแอปต้นแบบที่รวมช่องทางช่วยเหลือและข้อมูลเบื้องต้นไว้ในระบบเดียว",
   },
   {
     slug: "attendance",
@@ -70,27 +72,29 @@ export const PROJECT_DETAILS: ProjectDetail[] = [
     status: "BUILD LOG",
     summary:
       "ระบบเช็กชื่อและติดตามการเข้าเรียนด้วย Face Recognition และ OpenCV พร้อม State Machine สำหรับติดตามสถานะการเข้าเรียนของนักศึกษา",
-    problem: "พื้นที่สำหรับเล่าปัญหาและบริบทของโปรเจกต์ จะเติมรายละเอียดภายหลัง",
-    solution: "พื้นที่สำหรับอธิบายแนวคิดและวิธีแก้ปัญหา จะเติมรายละเอียดภายหลัง",
+    problem: "การติดตามการเข้าเรียนต้องแยกสถานะของนักศึกษาในแต่ละช่วงเวลาให้ชัดเจน จึงเกิดแนวคิดใช้ภาพช่วยประกอบการเช็กชื่อ",
+    solution: "ใช้ OpenCV และการจดจำใบหน้าร่วมกับ State Machine เพื่อจัดการสถานะการเข้าเรียนของนักศึกษา",
     role: "Computer Vision / Software development",
     technologies: ["Python", "OpenCV", "Face Recognition"],
-    result: "พื้นที่สำหรับสรุปผลลัพธ์ของโปรเจกต์",
+    result: "ได้ต้นแบบระบบเช็กชื่อที่เชื่อมการประมวลผลภาพเข้ากับการติดตามสถานะการเข้าเรียน",
+    repositoryUrl: "https://github.com/Keng043/smart_attendance",
   },
   {
     slug: "docker-dashboard",
-    title: "Touchless Docker Dashboard",
+    title: "PROJECT GHOST",
     index: "LOG 04",
-    category: "COMPUTER VISION · SYSTEMS",
+    category: "COMPUTER VISION · HAND GESTURE",
     year: "2026",
     status: "BUILD LOG",
     summary:
-      "Dashboard สำหรับควบคุมและติดตาม Docker Container ด้วย Computer Vision และ Hand Gesture โดยใช้การเคลื่อนไหวของมือเป็นคำสั่งในการจัดการ Container",
-    problem: "พื้นที่สำหรับเล่าปัญหาและบริบทของโปรเจกต์ จะเติมรายละเอียดภายหลัง",
-    solution: "พื้นที่สำหรับอธิบายแนวคิดและวิธีแก้ปัญหา จะเติมรายละเอียดภายหลัง",
-    role: "Computer Vision / Dashboard development",
-    technologies: ["Computer Vision", "Docker", "Hand Gesture"],
-    result: "พื้นที่สำหรับสรุปผลลัพธ์ของโปรเจกต์",
-  },  {
+      "ตัวเรียกใช้งานลอยเหนือฝ่ามือที่ตรวจจับท่ามือจากกล้องเว็บแคม รองรับการเลือกและยืนยันด้วยท่าทาง",
+    problem: "ทดลองออกแบบวิธีเลือกคำสั่งบนหน้าจอด้วยท่ามือ โดยต้องลดการเลือกผิดจากการขยับมือและภาพที่ไม่นิ่ง",
+    solution: "ใช้จุดสำคัญของมือคำนวณตำแหน่งตัวเรียกใช้งาน ทำให้ตำแหน่งนิ่งขึ้น และยืนยันการเลือกด้วยท่ากำมือ รองรับการฝึกท่ามือเพิ่มเติมในเครื่อง",
+    role: "Computer Vision / Gesture interface development",
+    technologies: ["Python", "Computer Vision", "Hand Gesture"],
+    result: "ได้ต้นแบบตัวเรียกใช้งานที่เล่นเสียงจากไฟล์ในเครื่องได้ ส่วนระบบที่สองยังเป็นช่องสำหรับพัฒนาต่อ",
+    repositoryUrl: "https://github.com/Keng043/touchless-docker-dashboard",
+  }, {
     slug: "security-command-center",
     title: "Smart Security Command Center",
     index: "LOG 05",
@@ -99,11 +103,11 @@ export const PROJECT_DETAILS: ProjectDetail[] = [
     status: "BUILD LOG",
     summary:
       "ระบบจดจำใบหน้าและบันทึกการเข้า–ออกห้องของนักศึกษา เพื่อช่วยติดตามการใช้งานห้องและจัดเก็บข้อมูลการเข้าออกอย่างเป็นระบบ",
-    problem: "พื้นที่สำหรับเล่าปัญหาและบริบทของโปรเจกต์ จะเติมรายละเอียดภายหลัง",
-    solution: "พื้นที่สำหรับอธิบายแนวคิดและวิธีแก้ปัญหา จะเติมรายละเอียดภายหลัง",
+    problem: "การติดตามการใช้งานห้องเรียนต้องมีบันทึกการเข้าและออกที่ตรวจดูย้อนหลังได้",
+    solution: "ออกแบบระบบจดจำใบหน้าเพื่อบันทึกการเข้าและออกห้องของนักศึกษา พร้อมส่วนแสดงข้อมูลสำหรับติดตามการใช้งานห้อง",
     role: "Computer Vision / Security system development",
     technologies: ["Face Recognition", "Security", "Computer Vision"],
-    result: "พื้นที่สำหรับสรุปผลลัพธ์ของโปรเจกต์",
+    result: "ได้แนวทางระบบบันทึกการเข้าออกห้องด้วย Computer Vision สำหรับติดตามข้อมูลอย่างเป็นระบบ",
   },
   {
     slug: "csmju2030",
