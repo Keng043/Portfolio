@@ -99,7 +99,8 @@ try {
     }
     if (mobile) {
       assert.equal(metrics.touchAction, "auto");
-      const linkHeight = await evaluate("document.querySelector('.mobile-node-list a').getBoundingClientRect().height");
+      await evaluate("document.querySelector('.neural-mobile-links summary').click()");
+      const linkHeight = await evaluate("document.querySelector('.neural-mobile-links a').getBoundingClientRect().height");
       assert.ok(linkHeight >= 44, `Mobile project link height is ${linkHeight}`);
       assert.equal(metrics.links, "none");
       await evaluate("document.querySelector('.menu-toggle').click()");
@@ -114,6 +115,25 @@ try {
       const image = await send("Page.captureScreenshot", { format: "png" });
       mkdirSync(process.env.VISUAL_OUTPUT_DIR, { recursive: true });
       writeFileSync(join(process.env.VISUAL_OUTPUT_DIR, `${name}.png`), Buffer.from(image.data, "base64"));
+    }
+    assert.equal(await evaluate("document.querySelectorAll('.neural-node').length"), 5);
+    await evaluate("document.querySelector('.neural-node').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))");
+    await waitFor(() => evaluate("!!document.querySelector('.neural-detail a')"), "network selection");
+    await evaluate("document.querySelector('.neural-close').click()");
+    if (!mobile) {
+      const before = await evaluate("document.querySelector('.neural-node').getAttribute('transform')");
+      const box = await evaluate("(() => { const r = document.querySelector('.neural-stage').getBoundingClientRect(); return { x: r.left + r.width * .12, y: r.top + r.height * .18 }; })()");
+      await send("Input.dispatchMouseEvent", { type: "mousePressed", x: box.x, y: box.y, button: "left", clickCount: 1 });
+      await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: box.x + 65, y: box.y + 20, button: "left", buttons: 1 });
+      await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: box.x + 65, y: box.y + 20, button: "left", clickCount: 1 });
+      const after = await evaluate("document.querySelector('.neural-node').getAttribute('transform')");
+      assert.notEqual(after, before, "network drag rotates the 3D projection");
+      await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
+      await delay(200);
+      const floating = await evaluate("document.querySelector('.neural-node').getAttribute('transform')");
+      await delay(500);
+      assert.notEqual(await evaluate("document.querySelector('.neural-node').getAttribute('transform')"), floating, "network floats automatically");
+      await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
     }
     const timing = await evaluate("(() => { const n = performance.getEntriesByType('navigation')[0]; return { dom: Math.round(n.domContentLoadedEventEnd), load: Math.round(n.loadEventEnd) }; })()");
     await evaluate("document.querySelector('.project-archive summary').click()");

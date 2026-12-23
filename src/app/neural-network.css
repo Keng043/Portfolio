@@ -1,0 +1,119 @@
+.scene .network-wrap.neural-network {
+  height: auto;
+  animation: none;
+  transform: translateY(-50%);
+  overflow: visible;
+}
+.neural-stage {
+  position: relative;
+  width: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 48%, rgba(79, 174, 116, .08), transparent 65%);
+}
+.neural-stage.is-dragging { cursor: grabbing; }
+.network-wrap .neural-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.neural-edge { stroke: #a7c8ff; stroke-width: 1.1; opacity: .42; }
+.neural-node { cursor: pointer; outline: none; }
+.neural-node text {
+  fill: #b9d4c2;
+  font: 11px var(--font-mono), monospace;
+  letter-spacing: .3px;
+  paint-order: stroke;
+  stroke: #0b100d;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.neural-node:hover text, .neural-node.is-selected text, .neural-node:focus-visible text { fill: #d8e9ff; }
+.neural-close {
+  border: 1px solid rgba(151, 185, 255,.25);
+  border-radius: 4px;
+  background: #101813;
+  color: #b9d5ff;
+  cursor: pointer;
+}
+.neural-close:hover { border-color: #a7c8ff; }
+.neural-close:focus-visible, .neural-mobile-links summary:focus-visible {
+  outline: 2px solid #a7c8ff;
+  outline-offset: 3px;
+}
+.neural-detail {
+  position: absolute;
+  z-index: 25;
+  top: 58%;
+  left: 8%;
+  width: min(320px, 84%);
+  padding: 18px;
+  border: 1px solid rgba(151, 185, 255,.4);
+  background: rgba(10,18,13,.98);
+  box-shadow: 0 12px 40px rgba(0,0,0,.45);
+  border-radius: 6px;
+}
+.neural-detail > span, .neural-detail a { font: 10px var(--font-mono), monospace; color: #b5d5ff; letter-spacing: .8px; }
+.neural-detail strong { display: block; margin-top: 8px; color: #e0ebff; font-size: 15px; }
+.neural-detail p { color: #c4cfe3; font-size: 13px; line-height: 1.55; margin: 8px 0 12px; }
+.neural-close { position: absolute; right: 8px; top: 8px; width: 28px; height: 28px; }
+.neural-mobile-links { display: none; }
+@media (max-width: 900px) {
+  .scene .network-wrap.neural-network {
+    position: relative;
+    width: min(90%, 520px);
+    height: auto;
+    margin: 28px auto 0;
+    transform: none;
+  }
+  .network-wrap .neural-svg { display: block; }
+  .neural-detail { position: relative; top: auto; left: auto; width: 100%; margin-top: 12px; }
+  .neural-mobile-links { display: block; margin-top: 14px; border-top: 1px solid rgba(151, 185, 255,.2); }
+  .neural-mobile-links summary { padding: 14px 0; color: #b4caee; cursor: pointer; font: 11px var(--font-mono), monospace; }
+  .neural-mobile-links a { display: flex; justify-content: space-between; min-height: 44px; align-items: center; color: var(--text-primary); border-top: 1px solid rgba(151, 185, 255,.14); font: 12px var(--font-mono), monospace; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene .network-wrap.neural-network { animation: none !important; }
+}
+
+/* Cosmic hero lighting */
+.scene {
+  background:
+    radial-gradient(ellipse at 76% 48%, rgba(42, 62, 101, .31), transparent 38%),
+    radial-gradient(ellipse at 90% 23%, rgba(79, 46, 109, .18), transparent 31%),
+    linear-gradient(135deg, #080b15 30%, #0c1220 75%, #090c16);
+}
+.neural-stage {
+  background: radial-gradient(ellipse at 50% 48%, rgba(72, 110, 174, .1), transparent 68%);
+}
+.neural-edge { stroke: #8ba9db; stroke-width: .9; opacity: .4; }
+.star-focus { fill: none; stroke: #b8d9ff; stroke-width: 1.2; opacity: 0; }
+.neural-node:hover .star-focus,
+.neural-node.is-selected .star-focus,
+.neural-node:focus-visible .star-focus { opacity: .9; }
+.neural-node text { fill: #ccd9ee; stroke: #0b1020; }
+.neural-node:hover text, .neural-node.is-selected text, .neural-node:focus-visible text { fill: #e0f3ff; }
+.neural-detail {
+  background: rgba(12, 19, 35, .98);
+  border-color: rgba(139,169,219,.4);
+  box-shadow: 0 12px 40px rgba(0,0,0,.45), 0 0 24px rgba(85,111,172,.12);
+}
+.neural-detail > span, .neural-detail a { color: #add4ff; }
+.neural-detail strong { color: #e1eaff; }
+.neural-detail p { color: #c3cde0; }
+.neural-close { background: #141f33; color: #c1d9ff; border-color: rgba(139,169,219,.3); }
+@media (max-width: 900px) {
+  .scene {
+    background:
+      radial-gradient(ellipse at 50% 72%, rgba(48, 66, 112, .25), transparent 45%),
+      linear-gradient(160deg, #080b15 25%, #0c1220 75%, #090c16);
+  }
+}
+
+@media (max-width: 900px) {
+  .neural-node text { font-size: 14px; }
+}

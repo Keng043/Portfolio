@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
+import "./neural-network.css";
+import "./cosmic-theme.css";
 import SmoothScrollProvider from "@/components/SmoothScrollProvider";
 import { getSiteUrl } from "@/lib/site-url";
 

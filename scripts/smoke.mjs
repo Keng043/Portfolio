@@ -14,8 +14,6 @@ const port = await new Promise((resolve, reject) => {
 });
 
 const env = { ...process.env };
-env.NEXT_PUBLIC_SUPABASE_URL = "";
-env.SUPABASE_SERVICE_ROLE_KEY = "";
 const server = spawn(process.execPath, [
   "node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", String(port),
 ], { env, stdio: ["ignore", "pipe", "pipe"] });
@@ -62,11 +60,7 @@ try {
   const start = performance.now();
   await (await fetch(base)).arrayBuffer();
   console.log("Warm local homepage response: " + Math.round(performance.now() - start) + " ms");
-  const invalid = await fetch(base + "/api/visitor", {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sessionId: "invalid" }),
-  });
-  assert.equal(invalid.status, 400);
-  assert.equal((await fetch(base + "/api/visitor")).status, 503);
+  assert.equal((await fetch(base + "/api/visitor")).status, 404);
   console.log("Production smoke checks passed.");
 } finally {
   server.kill();

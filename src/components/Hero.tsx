@@ -1,31 +1,9 @@
-"use client";
-
-import { useCallback, useRef, useState } from "react";
-import Link from "next/link";
-import { LINKS, type SkillNode } from "@/data/nodes";
+import NeuralNetwork from "@/components/NeuralNetwork";
+import type { SkillNode } from "@/data/nodes";
 
 export default function Hero({ nodes }: { nodes: SkillNode[] }) {
-  const byId = Object.fromEntries(nodes.map((node) => [node.id, node]));
-  const [active, setActive] = useState<SkillNode | null>(null);
-  const [preview, setPreview] = useState<SkillNode | null>(null);
-  const netRef = useRef<SVGSVGElement>(null);
-
-  const handleMouseMove = useCallback((event: React.MouseEvent) => {
-    const cx = window.innerWidth / 2;
-    const cy = window.innerHeight / 2;
-    const dx = (event.clientX - cx) / cx;
-    const dy = (event.clientY - cy) / cy;
-    if (netRef.current && window.innerWidth > 720 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      netRef.current.style.transform = `translate(${dx * 7}px, ${dy * 7}px)`;
-    }
-  }, []);
-
-  const visibleNode = preview ?? active;
-  const calloutLeft = visibleNode ? Math.min(visibleNode.x + 28, 480 - 232) : 0;
-  const calloutTop = visibleNode ? Math.max(visibleNode.y - 34, 12) : 0;
-
   return (
-    <section id="home" className="scene" onMouseMove={handleMouseMove}>
+    <section id="home" className="scene">
       <div className="space-grid" aria-hidden="true" />
       <div className="hero-copy">
         <div className="hero-meta">
@@ -54,96 +32,7 @@ export default function Hero({ nodes }: { nodes: SkillNode[] }) {
         </div>
       </div>
 
-      <div className="network-wrap" onMouseLeave={() => { setPreview(null); if (netRef.current) netRef.current.style.transform = ""; }}>
-        <nav className="mobile-node-list" aria-label="Featured project links">
-          <span>PROJECT MAP</span>
-          {nodes.map((node) => (
-            <Link key={node.id} href={node.href}>{node.label}<span aria-hidden="true">→</span></Link>
-          ))}
-        </nav>
-        <svg ref={netRef} className="net-svg" viewBox="0 0 480 480">
-          <defs>
-            <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
-              <feGaussianBlur stdDeviation="3.2" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-            <radialGradient id="brainHalo">
-              <stop offset="0" stopColor="rgba(127,230,168,0.12)" />
-              <stop offset="1" stopColor="rgba(127,230,168,0)" />
-            </radialGradient>
-          </defs>
-          <ellipse cx="240" cy="250" rx="205" ry="180" fill="url(#brainHalo)" />
-
-          <g className="links-layer" aria-hidden="true">
-            {LINKS.map(([from, to], index) => {
-              const a = byId[from];
-              const b = byId[to];
-              const focus = preview ?? active;
-              const related = focus && (focus.id === from || focus.id === to);
-              return (
-                <line
-                  key={`${from}-${to}`}
-                  className={`link ${related ? "link-active" : ""}`}
-                  x1={a.x}
-                  y1={a.y}
-                  x2={b.x}
-                  y2={b.y}
-                  style={{ animationDelay: `${index * 180}ms` }}
-                />
-              );
-            })}
-          </g>
-
-          <g>
-            {nodes.map((node) => {
-              const selected = active?.id === node.id;
-              return (
-                <g
-                  key={node.id}
-                  className={`node-group ${selected ? "selected" : ""}`}
-                  onMouseEnter={() => setPreview(node)}
-                  onClick={() => setActive(node)}
-                  tabIndex={0}
-                  role="button"
-                  aria-pressed={selected}
-                  aria-label={`Explore ${node.label}`}
-                  onFocus={() => setPreview(node)}
-                  onBlur={() => setPreview(null)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      setActive(node);
-                    }
-                  }}
-                >
-                  <circle className="node-hit" cx={node.x} cy={node.y} r={18} />
-                  <circle className="node-ring" cx={node.x} cy={node.y} r={8} />
-                  <circle className="node-dot" cx={node.x} cy={node.y} r={4.5} />
-                  <text className="node-label" x={node.x + 13} y={node.y + 4}>
-                    {node.label}
-                  </text>
-                </g>
-              );
-            })}
-          </g>
-        </svg>
-
-        {visibleNode && (
-          <div className={`callout ${preview ? "callout-preview" : ""}`} style={{ left: calloutLeft, top: calloutTop }}>
-            <button className="callout-close" onClick={() => { setActive(null); setPreview(null); }} aria-label="Close detail">
-              ×
-            </button>
-            <div className="callout-index">NODE / {visibleNode.id.toUpperCase()}</div>
-            <div className="label">{visibleNode.label}</div>
-            <p>{visibleNode.desc}</p>
-            <div className="tags">{visibleNode.tags}</div>
-            <a className="explore" href={visibleNode.href}>VIEW CASE STUDY →</a>
-          </div>
-        )}
-      </div>
+      <NeuralNetwork nodes={nodes} />
 
       <div className="scroll-cue" aria-hidden="true">
         <div className="line" />

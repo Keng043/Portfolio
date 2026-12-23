@@ -83,8 +83,7 @@ function Footer() {
       <div className="contact-grid">
         <div className="contact-block">
           <span>EMAIL</span>
-          <a href="mailto:kengkiat4331@gmail.com">kengkiat4331@gmail.com</a>
-          <a href="mailto:mju6704101306@mju.ac.th">mju6704101306@mju.ac.th</a>
+          <a href="mailto:kongkiat4331@gmail.com">kongkiat4331@gmail.com</a>
         </div>
         <div className="contact-block">
           <span>SOCIAL</span>
@@ -92,7 +91,7 @@ function Footer() {
           <a href="https://www.facebook.com/kong.kiat.32913/" target="_blank" rel="noopener noreferrer">Facebook <b>→</b></a>
         </div>
       </div>
-      <a className="hero-button primary" href="mailto:kengkiat4331@gmail.com">SEND EMAIL →</a>
+      <a className="hero-button primary" href="mailto:kongkiat4331@gmail.com">SEND EMAIL →</a>
     </footer>
   );
 }
